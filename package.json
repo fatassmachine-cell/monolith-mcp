@@ -1,0 +1,50 @@
+{
+  "name": "ketos-monolith-mcp",
+  "version": "0.1.1",
+  "description": "MCP server for the Monolith crypto data API by Ketos Systems: new memecoins, token safety checks, wallet PnL, holders, whales, prices, candles and blockchain RPC on 8 chains for Claude, Cursor and other AI assistants.",
+  "mcpName": "com.ketossystems/monolith",
+  "type": "module",
+  "bin": {
+    "ketos-monolith-mcp": "src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node test/smoke.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "crypto",
+    "solana",
+    "pump.fun",
+    "pumpswap",
+    "memecoin",
+    "token-safety",
+    "rug-check",
+    "wallet-pnl",
+    "whale-alerts",
+    "blockchain-rpc",
+    "base",
+    "ethereum",
+    "hyperliquid",
+    "onchain-data",
+    "ketos",
+    "monolith"
+  ],
+  "homepage": "https://www.ketossystems.com/docs/mcp",
+  "repository": { "type": "git", "url": "git+https://github.com/fatassmachine-cell/monolith-mcp.git" },
+  "author": "Ketos Systems <contact@ketossystems.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}

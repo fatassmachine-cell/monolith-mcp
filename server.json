@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.ketossystems/monolith",
+  "title": "Monolith crypto data",
+  "description": "Live crypto data on 8 chains: new coins, token safety, wallet PnL, holders, whale trades and RPC.",
+  "websiteUrl": "https://www.ketossystems.com/docs/mcp",
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "ketos-monolith-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MONOLITH_API_KEY",
+          "description": "Your Monolith API key (starts with mk_). Without it, only latest_coins_preview and network_status work.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "MONOLITH_BASE_URL",
+          "description": "Only for a self-hosted Monolith: its address, for example http://127.0.0.1:8899.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ],
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "runtimeHint": "npx"
+    }
+  ]
+}
