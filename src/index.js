@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Monolith MCP server (Ketos Systems): the Monolith crypto data API as tools for AI assistants.
-// Runs over stdio. Env: MONOLITH_API_KEY (mk_…), optional MONOLITH_BASE_URL for a self-hosted Monolith.
+// Runs over stdio. Env: MONOLITH_BASE_URL (your self-hosted Monolith), MONOLITH_API_KEY (mk_…) when it runs on another machine.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -11,10 +11,10 @@ const BASE = (process.env.MONOLITH_BASE_URL || 'https://api.ketossystems.com').r
 const KEY = process.env.MONOLITH_API_KEY || process.env.MONOLITH_KEY || '';
 const SITE = 'https://www.ketossystems.com';
 const MAX_CHARS = Number(process.env.MONOLITH_MCP_MAX_CHARS) || 60000;
-// A self-hosted Monolith on this machine answers without a key; the hosted API needs one.
+// A self-hosted Monolith on this machine answers without a key; any other address needs one.
 const LOCAL = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i.test(BASE);
 
-const NO_KEY = `This tool needs a Monolith API key. Set MONOLITH_API_KEY (keys start with mk_) in this MCP server's config. Plans: ${SITE}/monolith#plans. Without a key, latest_coins_preview and network_status still work.`;
+const NO_KEY = `This tool needs your own Monolith. If it runs on this machine, set MONOLITH_BASE_URL=http://127.0.0.1:8899 in this MCP server's config; no key needed. If it runs elsewhere, set MONOLITH_BASE_URL to its address and MONOLITH_API_KEY to a key created on it (keys start with mk_). Get self-hosted Monolith: ${SITE}/monolith#plans. Without it, latest_coins_preview and network_status still work.`;
 
 class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -38,8 +38,8 @@ async function api(method, path, { params, body, auth = true } = {}) {
     if (!res.ok) {
       const msg = (data && typeof data === 'object' && data.error) || `HTTP ${res.status}`;
       const hint = res.status === 401 ? ` ${NO_KEY}`
-        : res.status === 403 ? ` Your plan may not include this. Plans: ${SITE}/monolith#plans`
-        : res.status === 402 ? ` The plan ran out; renew it at ${SITE}/monolith#plans` : '';
+        : res.status === 403 ? ' The API key in use may not include this. Create one with the pro plan on your Monolith: monolith keys create "My assistant" pro'
+        : res.status === 402 ? ' The API key in use has expired. Renew it or create a new one on your Monolith.' : '';
       throw new ApiError(res.status, msg + hint);
     }
     return data;
@@ -60,7 +60,7 @@ const server = new McpServer(
       'Use it for new and trending memecoins, token safety and rug checks, holders and bubble maps, wallet profit and loss, creator history, prices and candles, Hyperliquid perps, whale trades, Solana/EVM JSON-RPC and unsigned swap transactions.',
       'Chains for coin data: solana (default), base, ethereum, bsc. Safety, wallet and holder tools are Solana only.',
       'null in any field means not known yet, never zero. Percentages are 0 to 100 unless a field says otherwise; bondingProgress is 0 to 1.',
-      `Docs: ${SITE}/docs. API keys and plans: ${SITE}/monolith#plans.`,
+      `Docs: ${SITE}/docs. Most tools need the user's own self-hosted Monolith: ${SITE}/monolith#plans.`,
     ].join(' '),
   },
 );
@@ -142,7 +142,7 @@ tool('perps_markets', 'Hyperliquid perps',
     return rows.sort((a, b) => (b.volume24h || 0) - (a.volume24h || 0)).slice(0, limit);
   });
 
-// ---- safety (Solana; Builder and Pro plans) ------------------------------------------------------
+// ---- safety (Solana) -----------------------------------------------------------------------------
 tool('safety_check', 'Quick safety check (many coins)',
   'Quick safety figures for up to 50 Solana coins: holder count, top-10 share, dev holding and whether the dev sold, bundles, snipers, insiders, pro traders, mint/freeze authority revoked, dex paid.',
   { mints: z.array(addr('Mint')).min(1).max(50) },
@@ -183,8 +183,8 @@ tool('holder_map', 'Holder bubble map',
   ({ mint, limit }) => api('GET', `/market/bubbles/solana/${encodeURIComponent(mint)}`, { params: { limit } }));
 
 tool('whale_trades', 'Whale trades',
-  'Large trades across Solana, Hyperliquid, Ethereum and Coinbase with who is on the other side, plus the biggest net buyers and sellers (Pro plan).',
-  { venue: z.enum(['all', 'solana', 'hyperliquid', 'ethereum', 'coinbase', 'indexes']).default('all'), min: z.number().min(0).optional().describe('Smallest trade in USD.'), limit: limit(30, 500) },
+  'Large trades across Solana, Hyperliquid and Ethereum with who is on the other side, plus the biggest net buyers and sellers.',
+  { venue: z.enum(['all', 'solana', 'hyperliquid', 'ethereum', 'indexes']).default('all'), min: z.number().min(0).optional().describe('Smallest trade in USD.'), limit: limit(30, 500) },
   (p) => api('GET', '/market/whales', { params: p }));
 
 // ---- chain access --------------------------------------------------------------------------------
@@ -202,7 +202,7 @@ tool('rpc_call', 'Blockchain JSON-RPC',
   }, { readOnlyHint: false, destructiveHint: false, openWorldHint: true });
 
 tool('build_trade', 'Build an unsigned swap',
-  'Build an unsigned buy or sell transaction for any coin on Solana, Base, Ethereum, Arbitrum or BNB Chain, with the quote and price impact. Nothing is signed or sent: the user signs it with their own wallet. Fee 0.3% of the native side.',
+  'Build an unsigned buy or sell transaction for any coin on Solana, Base, Ethereum, Arbitrum or BNB Chain, with the quote and price impact. Nothing is signed or sent: the user signs it with their own wallet. Includes a 0.3% Ketos fee on the SOL, ETH or BNB side.',
   {
     chain: z.enum(['solana', 'base', 'ethereum', 'arbitrum', 'bsc']).default('solana'),
     wallet: addr('The user’s wallet address (signer and payer).'),
@@ -214,7 +214,7 @@ tool('build_trade', 'Build an unsigned swap',
   (body) => api('POST', '/trade/build', { body }),
   { readOnlyHint: true, destructiveHint: false, openWorldHint: true });
 
-tool('account_usage', 'Plan and usage', 'Your Monolith plan, requests used this month and the last 31 days. Does not count against limits.',
+tool('account_usage', 'API key usage', 'Limits, requests used this month and the last 31 days for the Monolith API key in use. Needs a key; does not count against its limits.',
   {}, () => api('GET', '/usage'));
 
 await server.connect(new StdioServerTransport());

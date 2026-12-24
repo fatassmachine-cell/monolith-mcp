@@ -1,4 +1,4 @@
-# Monolith MCP server
+# Monolith MCP server by Ketos
 
 Live crypto data for Claude, Cursor, Windsurf and any other [Model Context Protocol](https://modelcontextprotocol.io) client, from [Monolith](https://www.ketossystems.com/monolith) by Ketos Systems.
 
@@ -11,15 +11,14 @@ Monolith decodes the chains itself (pump.fun, PumpSwap, Meteora, Raydium, Base a
 
 ## Install
 
-Needs Node 18+. Get a key at [ketossystems.com/monolith](https://www.ketossystems.com/monolith#plans).
+Needs Node 18+. Two tools, `latest_coins_preview` and `network_status`, work straight away with no key and no sign-up:
 
 ```json
 {
   "mcpServers": {
     "monolith": {
       "command": "npx",
-      "args": ["-y", "ketos-monolith-mcp"],
-      "env": { "MONOLITH_API_KEY": "mk_…" }
+      "args": ["-y", "ketos-monolith-mcp"]
     }
   }
 }
@@ -28,10 +27,35 @@ Needs Node 18+. Get a key at [ketossystems.com/monolith](https://www.ketossystem
 Claude Code:
 
 ```bash
-claude mcp add monolith -e MONOLITH_API_KEY=mk_… -- npx -y ketos-monolith-mcp
+claude mcp add monolith -- npx -y ketos-monolith-mcp
 ```
 
-Without a key, `latest_coins_preview` and `network_status` still work. To use a self-hosted Monolith, set `MONOLITH_BASE_URL` (a Monolith on `127.0.0.1` needs no key).
+### Use every tool
+
+The other tools need Monolith running on your own computer or server. [Get self-hosted Monolith](https://www.ketossystems.com/monolith#plans) (there is a 14-day trial), then point this server at it with `MONOLITH_BASE_URL`:
+
+```json
+{
+  "mcpServers": {
+    "monolith": {
+      "command": "npx",
+      "args": ["-y", "ketos-monolith-mcp"],
+      "env": { "MONOLITH_BASE_URL": "http://127.0.0.1:8899" }
+    }
+  }
+}
+```
+
+Claude Code:
+
+```bash
+claude mcp add monolith -e MONOLITH_BASE_URL=http://127.0.0.1:8899 -- npx -y ketos-monolith-mcp
+```
+
+| Setting | When you need it |
+| --- | --- |
+| `MONOLITH_BASE_URL` | The address of your Monolith |
+| `MONOLITH_API_KEY` | Only when Monolith runs on another machine. Create one there with `monolith keys create "My assistant" pro`; keys start with `mk_` |
 
 ## Tools
 
@@ -51,12 +75,12 @@ Without a key, `latest_coins_preview` and `network_status` still work. To use a 
 | `coin_traders` | Wallets that traded a coin, with PnL |
 | `wallet_portfolio` | A wallet's holdings with realised and unrealised PnL |
 | `holder_map` | Holders clustered by funding wallet (bubble map) |
-| `whale_trades` | Large trades on Solana, Hyperliquid, Ethereum and Coinbase |
+| `whale_trades` | Large trades on Solana, Hyperliquid and Ethereum |
 | `rpc_call` | JSON-RPC on Solana, Ethereum, Base, Arbitrum, BNB Chain, HyperEVM, Bitcoin |
-| `build_trade` | Unsigned buy/sell transaction; the user signs it in their own wallet |
-| `account_usage` | Your plan and usage |
+| `build_trade` | Unsigned buy/sell transaction with a 0.3% Ketos fee; the user signs it in their own wallet |
+| `account_usage` | Usage and limits of the API key in use (needs a key) |
 
-Safety, wallet and holder tools cover Solana. Some tools need the Builder or Pro plan ([limits](https://www.ketossystems.com/docs/plans-and-limits)); each tool call counts as one request.
+Safety, wallet and holder tools cover Solana. Your own Monolith has no request limits from us.
 
 ## Links
 

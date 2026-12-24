@@ -1,30 +1,30 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.ketossystems/monolith",
-  "title": "Monolith crypto data",
-  "description": "Live crypto data on 8 chains: new coins, token safety, wallet PnL, holders, whale trades and RPC.",
+  "title": "Monolith crypto data by Ketos",
+  "description": "Live crypto data by Ketos: new coins, token safety, wallet PnL, holders, whales, RPC on 8 chains.",
   "websiteUrl": "https://www.ketossystems.com/docs/mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "ketos-monolith-mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
-          "name": "MONOLITH_API_KEY",
-          "description": "Your Monolith API key (starts with mk_). Without it, only latest_coins_preview and network_status work.",
-          "isRequired": false,
-          "isSecret": true
-        },
-        {
           "name": "MONOLITH_BASE_URL",
-          "description": "Only for a self-hosted Monolith: its address, for example http://127.0.0.1:8899.",
+          "description": "Your self-hosted Monolith, for example http://127.0.0.1:8899. Without it, only latest_coins_preview and network_status work.",
           "isRequired": false,
           "format": "string"
+        },
+        {
+          "name": "MONOLITH_API_KEY",
+          "description": "Only when your Monolith runs on another machine: an API key created on it (starts with mk_).",
+          "isRequired": false,
+          "isSecret": true
         }
       ],
       "registryBaseUrl": "https://registry.npmjs.org",
