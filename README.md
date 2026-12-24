@@ -82,6 +82,12 @@ claude mcp add monolith -e MONOLITH_BASE_URL=http://127.0.0.1:8899 -- npx -y ket
 
 Safety, wallet and holder tools cover Solana. Your own Monolith has no request limits from us.
 
+## On Glama
+
+[![Monolith crypto data MCP server](https://glama.ai/mcp/servers/fatassmachine-cell/monolith-mcp/badges/score.svg)](https://glama.ai/mcp/servers/fatassmachine-cell/monolith-mcp)
+
+See the [Glama listing](https://glama.ai/mcp/servers/fatassmachine-cell/monolith-mcp) to browse the tools and check the quality score, or test the server online with [MCP Inspector](https://glama.ai/mcp/inspector) before you install it.
+
 ## Links
 
 - Docs: https://www.ketossystems.com/docs
